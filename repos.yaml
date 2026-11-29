@@ -1,0 +1,12 @@
+org: ai-os-org
+default_store: ai-os
+project_number: 1          # org Project "ai-os Delivery"; only the App moves cards (set by admin/org-setup.sh)
+app_bot: ai-os-factory[bot] # the only author whose labels and cards the scripts trust
+# DEPENDENCY ORDER: runtime config → libraries/contracts → providers → consumers → frontend → e2e-tests last
+repos:
+  - { name: workspace,    kind: workspace }   # ~/ai-os itself; a change may touch only env/ and seed/
+  - { name: specs,        kind: specs }
+  - { name: svc-payments, kind: service }
+  - { name: svc-orders,   kind: service }
+  - { name: web-app,      kind: frontend }
+  - { name: e2e-tests,    kind: e2e }

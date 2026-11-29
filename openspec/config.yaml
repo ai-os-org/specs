@@ -1,0 +1,17 @@
+schema: spec-driven
+context: |
+  System: ai-os microservices, run together via ~/ai-os/compose.yaml.
+  Every change MUST list touched repos in .openspec.yaml `x-repos` (names from repos.yaml in this repo).
+  Every change MUST set x-prd, x-order (its place in briefs/<prd>/plan.yaml) and x-depends-on.
+  Every "#### Scenario: <title>" becomes a Playwright test tagged @<change-id>/<title in kebab-case>.
+  Governance: see GUARDRAILS.md and AGENTS.md in this repo.
+rules:
+  tasks:
+    - 'Group tasks by repo with a heading "## <n>. <repo-name>".'
+    - 'Last group is "e2e-tests" - one Playwright test per scenario, tagged with the change id and scenario slug.'
+  specs:
+    - A delta spec for a capability that is not in openspec/specs/ yet starts with "## Purpose" (at least 50 characters), before "## ADDED Requirements".
+operations:
+  apply:
+    guidance:
+      - 'Run `./scripts/test.sh <repo>` from ~/ai-os for each touched repo before marking its tasks done.'

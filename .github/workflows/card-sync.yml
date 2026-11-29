@@ -1,0 +1,23 @@
+name: card-sync
+on: { issues: { types: [assigned, unassigned] } }
+concurrency: { group: "card-${{ github.event.issue.number }}" }
+permissions: {}
+defaults: { run: { shell: bash } }
+jobs:
+  sync:
+    if: contains(join(github.event.issue.labels.*.name, ','), 'change:') && github.event.issue.user.login == 'ai-os-factory[bot]'
+    runs-on: ubuntu-latest
+    environment: factory
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false, sparse-checkout: scripts }
+      - id: app
+        uses: actions/create-github-app-token@v3
+        with: { client-id: "${{ vars.FACTORY_APP_CLIENT_ID }}", private-key: "${{ secrets.FACTORY_APP_KEY }}",
+                owner: ai-os-org, permission-organization-projects: write, permission-issues: read }
+      - env: { GH_TOKEN: "${{ steps.app.outputs.token }}", URL: "${{ github.event.issue.html_url }}",
+               ACTION: "${{ github.event.action }}", LEFT: "${{ join(github.event.issue.assignees.*.login, ',') }}" }
+        run: |
+          now=$(./scripts/set-status.sh --get "$URL")
+          if [ "$ACTION" = assigned ] && [ "$now" = Todo ]; then ./scripts/set-status.sh "$URL" "In Progress"
+          elif [ "$ACTION" = unassigned ] && [ -z "$LEFT" ] && [ "$now" = "In Progress" ]; then ./scripts/set-status.sh "$URL" Todo; fi

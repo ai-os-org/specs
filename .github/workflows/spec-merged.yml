@@ -1,0 +1,39 @@
+name: spec-merged
+on:
+  push: { branches: [main], paths: ['openspec/changes/**', 'briefs/**'] }
+  workflow_dispatch:
+concurrency: { group: spec-merged, cancel-in-progress: false }
+permissions: { contents: read }
+defaults: { run: { shell: bash } }
+jobs:
+  cards:
+    runs-on: ubuntu-latest
+    environment: factory                 # FACTORY_APP_KEY lives here; deployment branches: main only
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - id: app
+        uses: actions/create-github-app-token@v3
+        with: { client-id: "${{ vars.FACTORY_APP_CLIENT_ID }}", private-key: "${{ secrets.FACTORY_APP_KEY }}",
+                owner: ai-os-org, permission-issues: write, permission-organization-projects: write }
+      - env: { GH_TOKEN: "${{ steps.app.outputs.token }}", BOT: "app/ai-os-factory" }
+        run: |
+          shopt -s nullglob
+          gh label create feature --color 1D76DB --description "A factory change card" --force >/dev/null
+          # every open change, ordered by PRD then x-order
+          for f in $(for m in openspec/changes/*/.openspec.yaml; do echo "$(yq '.["x-prd"]' "$m") $(yq '.["x-order"]' "$m") $m"; done \
+                     | sort -k1,1 -k2,2n | cut -d' ' -f3); do
+            id=$(basename "$(dirname "$f")"); d=$(dirname "$f")
+            gh label create "change:$id" --color BFD4F2 --force >/dev/null
+            n=$(gh issue list --state all --label "change:$id" --author "$BOT" --json number -q '.[0].number // empty')
+            if [ -z "$n" ]; then
+              prd=$(yq '.["x-prd"]' "$f"); order=$(yq '.["x-order"]' "$f"); deps=$(yq '.["x-depends-on"] // [] | join(", ")' "$f")
+              body=$(printf '**PRD:** %s · **Order:** %s · **Depends on:** %s\n**Goal:** %s\n**Repos:** %s\n**Branch:** `feat/%s`\n**Next:** `/factory:feature-start <this issue>` in ~/ai-os\n\n%s\n' \
+                "$prd" "$order" "${deps:-none}" "$(yq '.goal // ""' "$f")" "$(yq '.["x-repos"] | join(", ")' "$f")" "$id" \
+                "$(head -c 50000 "$d/proposal.md" 2>/dev/null)")
+              n=$(gh issue create --title "Feature: $id ($prd #$order)" --label feature --label "change:$id" --body "$body" | sed 's#.*/##')
+              echo "created #$n for $id"
+            fi
+            [ "$(gh issue view "$n" --json projectItems -q '.projectItems | length')" -gt 0 ] \
+              || ./scripts/set-status.sh "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/issues/$n" Todo
+          done

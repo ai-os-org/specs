@@ -1,0 +1,19 @@
+name: validate
+on: pull_request
+permissions: { contents: read }
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, persist-credentials: false }
+      - run: npm i -g @fission-ai/openspec@2.2.0 && { command -v yq >/dev/null || sudo snap install yq; }
+      - run: openspec validate --all --strict --no-interactive
+        env: { OPENSPEC_TELEMETRY: "0" }
+      - name: spec-check every PRD this PR touches
+        env: { BASE: "${{ github.event.pull_request.base.sha }}", OPENSPEC_TELEMETRY: "0" }
+        run: |
+          prds=$( { git diff --name-only "$BASE"...HEAD -- briefs | cut -d/ -f2 | grep -v '^\.gitkeep$'
+                    for f in $(git diff --name-only "$BASE"...HEAD -- 'openspec/changes/*/.openspec.yaml' | grep -v /archive/); do
+                      [ -f "$f" ] && yq '.["x-prd"]' "$f"; done; } | grep -v '^null$' | sort -u)
+          for p in $prds; do ./scripts/spec-check.sh "$p"; done

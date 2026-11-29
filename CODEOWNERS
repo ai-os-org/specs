@@ -1,0 +1,9 @@
+# Every path has an owner. Later lines win.
+*               @ai-os-org/architects
+/openspec/      @ai-os-org/product-leads
+/briefs/        @ai-os-org/product-leads
+/.github/       @ai-os-org/platform
+/scripts/       @ai-os-org/platform
+/repos.yaml     @ai-os-org/platform
+/GUARDRAILS.md  @ai-os-org/platform
+/CODEOWNERS     @ai-os-org/platform

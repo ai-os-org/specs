@@ -1,0 +1,3 @@
+version: 1
+id: ai-os
+remote: https://github.com/ai-os-org/specs.git

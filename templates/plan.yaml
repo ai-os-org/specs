@@ -1,0 +1,9 @@
+prd: <prd>
+changes:                      # implementation order: one change = one card = one feat/<id> branch set
+  - id: <prd>-1-<slug>
+    goal: <one line>
+    repos: [<repo>, e2e-tests]
+  - id: <prd>-2-<slug>
+    goal: <one line>
+    repos: [<repo>, e2e-tests]
+    depends_on: [<prd>-1-<slug>]
