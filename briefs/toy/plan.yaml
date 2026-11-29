@@ -1,0 +1,5 @@
+prd: toy
+changes:                      # implementation order: one change = one card = one feat/<id> branch set
+  - id: toy-1-ping-endpoint
+    goal: 'svc-orders serves GET /toy/ping -> 200 {"pong": true}, covered by Playwright API tests'
+    repos: [svc-orders, e2e-tests]
