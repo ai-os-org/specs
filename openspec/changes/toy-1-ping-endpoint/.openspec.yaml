@@ -1,0 +1,7 @@
+schema: spec-driven
+created: 2026-11-29
+goal: 'svc-orders serves GET /toy/ping -> 200 {"pong": true}, covered by Playwright API tests'
+x-prd: toy
+x-order: 1
+x-depends-on: []
+x-repos: [svc-orders, e2e-tests]
