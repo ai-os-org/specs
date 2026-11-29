@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # usage: specs/scripts/spec-check.sh <prd-id> — ids, repos, order, sizes and scenarios for every change of a PRD, then openspec validate
-set -uo pipefail; prd=${1:?prd id}; cd "$(dirname "$0")/.."
+set -uo pipefail; prd=${1:?prd id}; cd "$(dirname "$0")/.." || exit 1
 MAX_TASKS=${MAX_TASKS:-25}; MAX_GROUPS=${MAX_GROUPS:-6}; MAX_KB=${MAX_KB:-40}
 plan="briefs/$prd/plan.yaml"; [ -f "$plan" ] || { echo "missing $plan"; exit 1; }
 known=$(yq '.repos[] | select(.kind != "specs") | .name' repos.yaml); ok=true; i=0
